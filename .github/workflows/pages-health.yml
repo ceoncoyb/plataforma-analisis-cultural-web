@@ -1,11 +1,19 @@
 name: Pages public health
 # Read-only public Pages probe; 6-hour cadence (minute 17 UTC) prevents silent endpoint drift.
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages-health.yml'
+      - 'scripts/monitor-pages.mjs'
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: pages-health-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check-pages:
     if: github.repository == 'ceoncoyb/plataforma-analisis-cultural-web'
